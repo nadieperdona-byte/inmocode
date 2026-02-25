@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const chatContent = document.getElementById('chat-content');
     const escribiendo = document.getElementById('escribiendo-ia');
 
-    const API_KEY_GROQ = "";
+  
 
     // --- 1. FUNCIÓN PARA AGREGAR BURBUJAS ---
     const agregarBurbuja = (texto, tipo) => {
@@ -144,4 +144,5 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     lanzarSaludo();
+
 });
