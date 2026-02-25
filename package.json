@@ -1,0 +1,14 @@
+{
+  "name": "inmocode",
+  "version": "1.0.0",
+  "description": "App de Inmocode",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "license": "ISC",
+  "type": "commonjs"
+}

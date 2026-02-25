@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InmoCode | Acceso Privado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .glass { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(15px); }
+        body { background: #0f172a; }
+        /* Animación para el botón cuando carga */
+        .loading { opacity: 0.7; pointer-events: none; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-6">
+
+    <div class="absolute inset-0 z-0">
+        <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80" class="w-full h-full object-cover opacity-30">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-slate-900"></div>
+    </div>
+
+    <div class="glass max-w-sm w-full p-10 rounded-[2.5rem] shadow-2xl relative z-10 border border-white/20">
+        <div class="text-center mb-10">
+            <div class="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white mx-auto mb-4 shadow-lg shadow-blue-500/40">
+                <i class="fas fa-fingerprint text-2xl"></i>
+            </div>
+            <h2 class="text-xl font-black italic uppercase text-slate-900 tracking-tighter">Acceso Staff</h2>
+            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">InmoCode Real Estate</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="space-y-4">
+                <div class="relative">
+                    <i class="fas fa-envelope absolute left-5 top-5 text-slate-400"></i>
+                    <input type="email" id="email" placeholder="Correo Electrónico" required
+                           class="w-full bg-slate-100 border-none rounded-2xl py-4 pl-12 pr-6 text-sm font-bold focus:ring-2 focus:ring-blue-600 transition-all outline-none">
+                </div>
+                <div class="relative">
+                    <i class="fas fa-key absolute left-5 top-5 text-slate-400"></i>
+                    <input type="password" id="pass" placeholder="Contraseña" required
+                           class="w-full bg-slate-100 border-none rounded-2xl py-4 pl-12 pr-6 text-sm font-bold focus:ring-2 focus:ring-blue-600 transition-all outline-none">
+                </div>
+                <button type="submit" id="btnEntrar" class="w-full bg-slate-900 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-blue-600 transition-all active:scale-95 shadow-xl">
+                    Entrar al Sistema
+                </button>
+            </div>
+        </form>
+        <p id="error" class="text-red-500 text-[9px] font-black uppercase mt-6 text-center hidden">Credenciales Incorrectas</p>
+    </div>
+
+    <script>
+        // 3. Configuración de conexión
+        const SUPABASE_URL = "https://pzwlodbkumoeidhgzzij.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB6d2xvZGJrdW1vZWlkaGd6emlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE1OTcwMTksImV4cCI6MjA4NzE3MzAxOX0.pxWpiQ3-RzxmJx_XaM_SO2wiRhr0h1SQsOnweRZSygI"; 
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const loginForm = document.getElementById('loginForm');
+        const btnEntrar = document.getElementById('btnEntrar');
+        const errorMsg = document.getElementById('error');
+
+        // 4. Lógica de inicio de sesión real
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Estado de carga
+            btnEntrar.innerText = "VERIFICANDO...";
+            btnEntrar.classList.add('loading');
+            errorMsg.classList.add('hidden');
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('pass').value;
+
+            // Intento de conexión con Supabase Auth
+            const { data, error } = await _supabase.auth.signInWithPassword({
+                email: email,
+                password: password,
+            });
+
+            if (error) {
+                // Si hay error (datos incorrectos)
+                errorMsg.classList.remove('hidden');
+                btnEntrar.innerText = "ENTRAR AL SISTEMA";
+                btnEntrar.classList.remove('loading');
+                document.getElementById('pass').value = "";
+            } else {
+                // Si es correcto, guardamos la sesión y vamos al admin
+                sessionStorage.setItem('inmocode_admin_auth', 'true');
+                window.location.href = "admin.html";
+            }
+        });
+    </script>
+</body>
+</html>

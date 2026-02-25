@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InmoCode | Panel de Control</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script>
+        // --- 1. LÓGICA DE SEGURIDAD INMEDIATA ---
+        // Sincronizado con la llave del nuevo login
+        if (sessionStorage.getItem('inmocode_admin_auth') !== 'true') {
+            window.location.href = "login.html"; 
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-header { background: rgba(15, 23, 42, 0.98); backdrop-filter: blur(10px); }
+        .custom-file-upload { transition: all 0.3s ease; border: 2px dashed #e2e8f0; }
+        .custom-file-upload:hover { border-color: #3b82f6; background: #f8fafc; }
+        #previaFotos::-webkit-scrollbar { height: 4px; }
+        #previaFotos::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+        .logo-btn:active { transform: scale(0.95); }
+        #adminMainContent { display: none; }
+
+         /* FONDO DEGRADADO DINÁMICO Y BORROSO */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    
+    /* Primero la imagen, luego los degradados */
+    background: 
+        radial-gradient(at 0% 0%, #010510 0%, transparent 30%),
+        radial-gradient(at 100% 0%, #2968cd 0%, transparent 30%),
+        radial-gradient(at 100% 100%, #1e40af 0%, transparent 30%),
+        radial-gradient(at 0% 100%, #cedaf8 0%, transparent 30%),
+        linear-gradient(rgba(7, 10, 19, 0.6), rgba(1, 5, 16, 0.6)), /* Capa de oscuridad */
+        url('img/logo2.png'); /* TU IMAGEN AQUÍ */
+    
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    
+    /* El modo 'multiply' o 'overlay' hace que la imagen se fusione con los colores */
+    background-blend-mode: overlay; 
+
+    filter: blur(10px); /* Reduje el blur para que la imagen se intuya un poco más */
+    opacity: 0.9;
+    z-index: -1;
+    transform: scale(1.1); 
+}
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-20">
+
+    <div id="adminMainContent">
+        <header class="glass-header text-white sticky top-0 z-50 shadow-xl border-b border-slate-800">
+            <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
+                <a href="index.html" class="logo-btn transition-all duration-200">
+                    <h1 class="text-2xl font-black tracking-tighter italic uppercase leading-none">
+                        INMO<span class="text-blue-500">CODE</span>
+                    </h1>
+                    <p class="text-[9px] text-slate-400 font-bold uppercase tracking-[0.2em]">SISTEMA DE GESTIÓN EXCEL</p>
+                </a>
+                
+                <div class="flex items-center gap-3">
+                    <button onclick="cerrarSesion()" class="text-[9px] font-black uppercase tracking-widest text-slate-400 hover:text-red-500 transition-colors mr-4">
+                        Cerrar Sesión
+                    </button>
+                    <div class="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg border border-blue-400/30">
+                        <i class="fas fa-user-shield text-sm text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-6xl mx-auto p-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <section class="lg:col-span-5">
+                    <div class="bg-white p-8 rounded-[2.5rem] shadow-xl border border-slate-100 sticky top-28">
+                        <div class="flex items-center gap-3 mb-8">
+                            <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shadow-inner">
+                                <i id="formIcon" class="fas fa-home"></i>
+                            </div>
+                            <h2 id="formTitle" class="text-xl font-black text-slate-800 italic uppercase tracking-tight">Nueva Propiedad</h2>
+                        </div>
+
+                        <form id="formPropiedad" class="space-y-5">
+                            <input type="hidden" id="editId" value="">
+
+                            <div>
+                                <label class="text-[10px] font-black text-slate-400 uppercase ml-2 tracking-widest">Nombre del Proyecto</label>
+                                <input type="text" id="nombre" placeholder="Ej: Residencial InmoCode" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 font-semibold" required>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2 tracking-widest">Precio (RD$)</label>
+                                    <input type="text" id="precio" placeholder="25,000" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-blue-600" required>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2 tracking-widest">Estado</label>
+                                    <select id="estado" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none">
+                                        <option value="Disponible">Disponible</option>
+                                        <option value="Alquilada">Alquilada</option>
+                                        <option value="Vendida">Vendida</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2 tracking-widest">Tipo de Inmueble</label>
+                                    <select id="tipo" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/20">
+                                        <option value="Casa">Casa</option>
+                                        <option value="Apartamento">Apartamento</option>
+                                        <option value="Penthouse">Penthouse</option>
+                                        <option value="Solar">Solar</option>
+                                        <option value="Villa">Villa</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2 tracking-widest">Etiqueta / Filtro</label>
+                                    <select id="categoria" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/20">
+                                        <option value="Estandar">Estándar</option>
+                                        <option value="Economica">Económica</option>
+                                        <option value="Exclusivo">Exclusivo</option>
+                                        <option value="Lujo">Lujo</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-4 gap-3 bg-slate-50 p-4 rounded-3xl border border-slate-100">
+                                <div>
+                                    <label class="text-[9px] font-black text-slate-400 uppercase text-center block mb-1">Hab.</label>
+                                    <input type="number" id="h" value="0" class="w-full p-3 bg-white border border-slate-200 rounded-xl text-center font-bold">
+                                </div>
+                                <div>
+                                    <label class="text-[9px] font-black text-slate-400 uppercase text-center block mb-1">Baños</label>
+                                    <input type="number" id="b" value="0" class="w-full p-3 bg-white border border-slate-200 rounded-xl text-center font-bold">
+                                </div>
+                                <div>
+                                    <label class="text-[9px] font-black text-slate-400 uppercase text-center block mb-1">Parq.</label>
+                                    <input type="number" id="p" value="0" class="w-full p-3 bg-white border border-slate-200 rounded-xl text-center font-bold">
+                                </div>
+                                <div>
+                                    <label class="text-[9px] font-black text-slate-400 uppercase text-center block mb-1">Dep.</label>
+                                    <input type="number" id="depositos" value="0" class="w-full p-3 bg-white border border-slate-200 rounded-xl text-center font-bold">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2 tracking-widest">M² Const.</label>
+                                    <input type="number" id="m2" placeholder="0" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-semibold">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2 tracking-widest">Sector / Ciudad</label>
+                                    <input type="text" id="ubicacion" placeholder="Santiago" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-semibold">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="text-[10px] font-black text-slate-400 uppercase ml-2 tracking-widest">WhatsApp del Alquilador</label>
+                                <input type="text" id="telefono" placeholder="18091234567" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold">
+                            </div>
+
+                            <div>
+                                <label class="text-[10px] font-black text-slate-400 uppercase ml-2 tracking-widest">Galería Fotográfica</label>
+                                <div class="custom-file-upload relative rounded-3xl p-6 text-center bg-slate-50/50">
+                                    <input type="file" id="fotoFiles" accept="image/*" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                    <i class="fas fa-camera text-blue-500 text-lg mb-2"></i>
+                                    <p class="text-[11px] text-slate-500 font-bold uppercase">Añadir fotos</p>
+                                </div>
+                                <div id="previaFotos" class="flex gap-3 mt-4 overflow-x-auto pb-2"></div>
+                            </div>
+
+                            <button type="submit" id="btnGuardar" class="w-full bg-slate-900 text-white font-black py-5 rounded-[2rem] shadow-2xl hover:bg-blue-600 transition-all uppercase tracking-widest text-xs">
+                                Guardar Propiedad
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <section class="lg:col-span-7">
+                    <div class="flex items-center justify-between mb-8 px-4">
+                        <h2 class="text-xl font-black text-slate-800 italic uppercase">Propiedades <span class="text-blue-600">Registradas</span></h2>
+                        <span id="contador" class="bg-blue-600 text-white text-[10px] font-black px-3 py-1 rounded-full italic uppercase">0 Activos</span>
+                    </div>
+                    <div id="listaPropiedades" class="grid grid-cols-1 gap-5">
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest shadow-2xl hidden z-[100]">
+        ¡Acción realizada con éxito!
+    </div>
+
+    <script>
+        // --- 2. FUNCIONES DE ACCESO ---
+        function cerrarSesion() {
+            sessionStorage.removeItem('inmocode_admin_auth');
+            window.location.href = "login.html";
+        }
+
+        if (sessionStorage.getItem('inmocode_admin_auth') === 'true') {
+            document.getElementById('adminMainContent').style.display = 'block';
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

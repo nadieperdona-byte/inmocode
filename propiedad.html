@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InmoCode | Detalle Inmueble</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; min-height: 100vh; overflow-x: hidden; }
+        
+        /* FONDO DEGRADADO DINÁMICO */
+        body::before {
+            content: "";
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(at 0% 0%, #1e3a8a 0%, transparent 50%),
+                        radial-gradient(at 100% 0%, #3b82f6 0%, transparent 50%),
+                        radial-gradient(at 100% 100%, #1e40af 0%, transparent 50%),
+                        radial-gradient(at 0% 100%, #cedaf8 0%, transparent 50%),
+                        #8799ea79;
+            filter: blur(40px); 
+            opacity: 0.8;
+            z-index: -1;
+            transform: scale(1.2);
+        }
+
+        /* PANTALLA DE CARGA */
+        #loader-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(15px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 5px solid rgba(59, 130, 246, 0.1); border-top: 5px solid #3b82f6;
+            border-radius: 50%; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* HEADER */
+        #main-logo { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .logo-hidden { opacity: 0; transform: translateY(-20px); pointer-events: none; }
+        .share-btn { background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.3); }
+
+        /* PORTADA */
+        .media-card { 
+            position: relative; width: 100%; height: 520px; 
+            overflow: hidden; border-radius: 0 0 4rem 4rem; 
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6);
+        }
+        .media-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, transparent 30%, rgba(15, 23, 42, 0.95) 100%);
+            display: flex; flex-direction: column; justify-content: space-between; padding: 2.5rem;
+        }
+
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        .animate-pulse-green { animation: pulse-green 2s infinite; }
+
+        .gallery-item { border-radius: 1.8rem; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); transition: transform 0.3s; }
+        .gallery-item:active { transform: scale(0.95); }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="pb-20">
+    <div id="loader-screen">
+        <div class="spinner"></div>
+        <p class="mt-4 text-blue-600 font-black italic uppercase text-[10px] tracking-widest">InmoCode Loading...</p>
+    </div>
+
+    <header class="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-6 py-6">
+        <a href="index.html" id="main-logo" class="text-white font-black italic tracking-tighter text-2xl drop-shadow-lg">
+            INMO<span class="text-blue-400">CODE</span>
+        </a>
+        <div class="flex gap-3">
+            <button onclick="compartirPropiedad()" class="w-12 h-12 share-btn rounded-2xl flex items-center justify-center text-white shadow-xl active:scale-90 transition-transform">
+                <i class="fas fa-share-alt text-lg"></i>
+            </button>
+            <button onclick="window.location.href='index.html'" class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center text-white backdrop-blur-xl border border-white/30 shadow-xl active:scale-90 transition-transform">
+                <i class="fas fa-arrow-left text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="media-card">
+        <img id="mainImg" src="" class="w-full h-full object-cover">
+        <div class="media-overlay">
+            <div class="mt-28">
+                <span id="badgeEstado" class="bg-blue-500 text-white text-[10px] font-black uppercase px-4 py-2 rounded-full tracking-widest shadow-xl opacity-0 transition-opacity">---</span>
+                <h1 id="propTitle" class="text-white text-3xl md:text-5xl font-black uppercase italic mt-4 drop-shadow-md leading-tight">---</h1>
+                <p class="text-slate-300 font-bold uppercase text-[11px] tracking-widest flex items-center gap-2 mt-4">
+                    <i class="fas fa-map-marker-alt text-blue-400"></i> 
+                    <a id="locLink" href="#" class="hover:text-blue-400 transition-colors">
+                        <span id="locText">Cargando ubicación...</span>
+                    </a>
+                </p>
+            </div>
+            <div id="propPrice" class="text-white font-black italic text-4xl tracking-tighter">RD$ 0.00</div>
+        </div>
+    </div>
+
+    <div class="px-4 -mt-10 relative z-10 grid grid-cols-5 gap-2 max-w-4xl mx-auto">
+        <div class="bg-white py-4 rounded-3xl shadow-xl border border-slate-100 text-center flex flex-col items-center justify-center">
+            <i class="fas fa-bed text-blue-500 text-lg mb-1"></i>
+            <div id="numHab" class="text-base font-black italic">0</div>
+            <div class="text-[7px] uppercase font-black text-slate-400">Hab</div>
+        </div>
+        <div class="bg-white py-4 rounded-3xl shadow-xl border border-slate-100 text-center flex flex-col items-center justify-center">
+            <i class="fas fa-bath text-blue-500 text-lg mb-1"></i>
+            <div id="numBanos" class="text-base font-black italic">0</div>
+            <div class="text-[7px] uppercase font-black text-slate-400">Baños</div>
+        </div>
+        <div class="bg-white py-4 rounded-3xl shadow-xl border border-slate-100 text-center flex flex-col items-center justify-center">
+            <i class="fas fa-car text-blue-500 text-lg mb-1"></i>
+            <div id="numParq" class="text-base font-black italic">0</div>
+            <div class="text-[7px] uppercase font-black text-slate-400">Parq</div>
+        </div>
+        <div class="bg-white py-4 rounded-3xl shadow-xl border border-slate-100 text-center flex flex-col items-center justify-center">
+            <i class="fas fa-expand-arrows-alt text-blue-500 text-lg mb-1"></i>
+            <div id="numM2" class="text-base font-black italic">0</div>
+            <div class="text-[7px] uppercase font-black text-slate-400">M²</div>
+        </div>
+        <div class="bg-white py-4 rounded-3xl shadow-xl border border-slate-100 text-center flex flex-col items-center justify-center" title="Depósitos">
+            <i class="fas fa-box-open text-blue-500 text-lg mb-1"></i>
+            <div id="numDep" class="text-base font-black italic">0</div>
+            <div class="text-[7px] uppercase font-black text-slate-400">Dep</div>
+        </div>
+    </div>
+
+    <section class="px-6 mt-14 max-w-5xl mx-auto">
+        <h3 class="text-white font-black uppercase text-[11px] mb-6 italic tracking-widest border-l-4 border-blue-500 pl-4">Galería Multimedia</h3>
+        <div id="photoGrid" class="grid grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </section>
+
+    <section class="px-6 mt-12 mb-10 max-w-5xl mx-auto">
+        <h3 class="text-white font-black uppercase text-[11px] mb-6 italic tracking-widest border-l-4 border-white/20 pl-4">Propiedades Similares</h3>
+        <div id="sugerenciasGrid" class="flex gap-5 overflow-x-auto pb-8 scrollbar-hide"></div>
+    </section>
+
+    <div class="fixed bottom-6 right-6 z-[999]">
+        <a id="waFloatBtn" href="#" target="_blank" 
+           class="bg-[#25D366] w-16 h-16 rounded-full shadow-2xl flex items-center justify-center text-white text-3xl hover:scale-110 transition-all active:scale-95 animate-pulse-green">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+    </div>
+
+    <div id="imageModal" class="fixed inset-0 bg-black/95 z-[9999] hidden flex flex-col items-center justify-center p-4 backdrop-blur-xl" onclick="cerrarModal()">
+        <div class="relative w-full max-w-4xl flex items-center justify-center" onclick="event.stopPropagation()">
+            <button onclick="cambiarImagen(-1, event)" class="absolute left-2 w-12 h-12 rounded-full bg-white/10 text-white text-xl z-10 hover:bg-white/20 transition-colors"><i class="fas fa-chevron-left"></i></button>
+            <img id="modalImg" src="" class="max-w-full max-h-[80vh] rounded-[2rem] shadow-2xl">
+            <button onclick="cambiarImagen(1, event)" class="absolute right-2 w-12 h-12 rounded-full bg-white/10 text-white text-xl z-10 hover:bg-white/20 transition-colors"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div id="fotoContador" class="mt-10 bg-blue-600 text-white px-6 py-2 rounded-full font-black text-[10px] uppercase italic tracking-widest">1 / 1</div>
+    </div>
+
+    <footer class="mt-20 bg-white/40 backdrop-blur-md border-t border-slate-200/20 py-16 px-6 text-center">
+    <div class="mb-8 flex justify-center gap-6 text-slate-400 text-xl">
+        <a href="https://www.instagram.com/TU_USUARIO" target="_blank" rel="noopener noreferrer" class="hover:text-pink-500 transition-all hover:scale-110">
+            <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://www.facebook.com/TU_PAGINA" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 transition-all hover:scale-110">
+            <i class="fab fa-facebook"></i>
+        </a>
+    </div>
+
+    <a href="index.html" class="inline-block hover:opacity-80 transition-all active:scale-95">
+    <h4 class="text-sm font-black uppercase italic mb-2 tracking-tighter">
+        INMO<span class="text-blue-600">CODE</span>
+    </h4>
+</a>
+    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+        © 2026 InmoCode Elite. Santiago, RD.
+    </p>
+</footer>
+
+
+    <script>
+        const SUPABASE_URL = "https://pzwlodbkumoeidhgzzij.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB6d2xvZGJrdW1vZWlkaGd6emlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE1OTcwMTksImV4cCI6MjA4NzE3MzAxOX0.pxWpiQ3-RzxmJx_XaM_SO2wiRhr0h1SQsOnweRZSygI";
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let fotosGaleria = [];
+        let fotoActualIndex = 0;
+
+        function hideLoader() {
+            const loader = document.getElementById('loader-screen');
+            if(loader) {
+                loader.style.opacity = '0';
+                setTimeout(() => { loader.style.visibility = 'hidden'; }, 600);
+            }
+        }
+
+        window.addEventListener('scroll', () => {
+            const logo = document.getElementById('main-logo');
+            if (window.scrollY > 100) {
+                logo.classList.add('logo-hidden');
+            } else {
+                logo.classList.remove('logo-hidden');
+            }
+        });
+
+        async function compartirPropiedad() {
+            const shareData = { title: document.getElementById('propTitle').innerText, url: window.location.href };
+            try { 
+                if (navigator.share) { await navigator.share(shareData); } 
+                else { navigator.clipboard.writeText(window.location.href); alert("Enlace copiado al portapapeles"); } 
+            } catch (e) {}
+        }
+
+        async function cargarPropiedad() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            if (!id) return window.location.href = 'index.html';
+
+            const { data: p, error } = await supabaseClient.from('propiedades').select('*').eq('id', id).single();
+            if (error) { hideLoader(); return; }
+
+            fotosGaleria = p.fotos || [];
+            document.getElementById('propTitle').innerText = p.nombre;
+            
+            // Estado con color dinámico
+            const badge = document.getElementById('badgeEstado');
+            badge.innerText = p.estado;
+            badge.classList.remove('opacity-0');
+            const estadoLower = p.estado.toLowerCase();
+            if(['alquilada', 'vendida', 'reservada', 'no disponible'].some(e => estadoLower.includes(e))) {
+                badge.classList.replace('bg-blue-500', 'bg-red-500');
+            }
+
+            // Ubicación
+            document.getElementById('locText').innerText = p.ubicacion;
+            document.getElementById('locLink').href = `index.html?ubicacion=${encodeURIComponent(p.ubicacion)}`;
+
+            // Imagen Principal y Precio
+            document.getElementById('mainImg').src = fotosGaleria[0] || 'https://via.placeholder.com/800';
+            const precioF = `RD$ ${parseFloat(p.precio).toLocaleString('en-US')}`;
+            document.getElementById('propPrice').innerText = precioF;
+            
+            // Características Sincronizadas
+            document.getElementById('numHab').innerText = p.h || 0;
+            document.getElementById('numBanos').innerText = p.b || 0;
+            document.getElementById('numParq').innerText = p.p || 0; // Usando p de parqueo
+            document.getElementById('numM2').innerText = p.m2 || 0;
+            document.getElementById('numDep').innerText = p.depositos || 0; // Usando depositos
+
+            // Botón WhatsApp Dinámico
+            const msj = `Hola! Me interesa la propiedad: *${p.nombre}*\nPrecio: ${precioF}\nLink: ${window.location.href}`;
+            document.getElementById('waFloatBtn').href = `https://wa.me/${p.telefono || '18297417152'}?text=${encodeURIComponent(msj)}`;
+
+            // Galería
+            document.getElementById('photoGrid').innerHTML = fotosGaleria.map((url, i) => `
+                <div onclick="abrirModal(${i})" class="gallery-item aspect-square bg-white/10 backdrop-blur-md cursor-pointer">
+                    <img src="${url}" class="w-full h-full object-cover hover:scale-110 transition-transform duration-500">
+                </div>
+            `).join('');
+
+            await cargarSugerencias(p.id, p.tipo);
+            hideLoader();
+        }
+
+        async function cargarSugerencias(currentId, tipo) {
+            const { data } = await supabaseClient.from('propiedades').select('*').eq('tipo', tipo).neq('id', currentId).limit(6);
+            if(!data || data.length === 0) return;
+            
+            document.getElementById('sugerenciasGrid').innerHTML = data.map(s => `
+                <a href="propiedad.html?id=${s.id}" class="flex-shrink-0 w-48 bg-white/90 backdrop-blur-md p-3 rounded-[2rem] shadow-lg border border-white">
+                    <img src="${s.fotos[0]}" class="w-full h-28 object-cover rounded-[1.5rem] mb-2">
+                    <h4 class="text-[9px] font-black uppercase truncate italic text-slate-800">${s.nombre}</h4>
+                    <p class="text-blue-600 font-black text-[11px] italic mt-1">RD$ ${parseFloat(s.precio).toLocaleString()}</p>
+                </a>
+            `).join('');
+        }
+
+        function abrirModal(index) {
+            fotoActualIndex = index;
+            document.getElementById('modalImg').src = fotosGaleria[index];
+            document.getElementById('fotoContador').innerText = `${index + 1} / ${fotosGaleria.length}`;
+            document.getElementById('imageModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function cerrarModal() { 
+            document.getElementById('imageModal').classList.add('hidden'); 
+            document.body.style.overflow = 'auto';
+        }
+
+        function cambiarImagen(dir, e) {
+            e.stopPropagation();
+            fotoActualIndex = (fotoActualIndex + dir + fotosGaleria.length) % fotosGaleria.length;
+            document.getElementById('modalImg').src = fotosGaleria[fotoActualIndex];
+            document.getElementById('fotoContador').innerText = `${fotoActualIndex + 1} / ${fotosGaleria.length}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', cargarPropiedad);
+    </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre Nosotros | InmoCode</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+        
+        body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    
+    /* Primero la imagen, luego los degradados */
+    background: 
+        radial-gradient(at 0% 0%, #010510 0%, transparent 30%),
+        radial-gradient(at 100% 0%, #2968cd 0%, transparent 30%),
+        radial-gradient(at 100% 100%, #1e40af 0%, transparent 30%),
+        radial-gradient(at 0% 100%, #cedaf8 0%, transparent 30%),
+        linear-gradient(rgba(7, 10, 19, 0.6), rgba(1, 5, 16, 0.6)), /* Capa de oscuridad */
+        url('img/logo2.png'); /* TU IMAGEN AQUÍ */
+    
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    
+    /* El modo 'multiply' o 'overlay' hace que la imagen se fusione con los colores */
+    background-blend-mode: overlay; 
+
+    filter: blur(10px); /* Reduje el blur para que la imagen se intuya un poco más */
+    opacity: 0.9;
+    z-index: -1;
+    transform: scale(1.1); 
+}
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 3rem;
+        }
+    </style>
+</head>
+<body class="pb-20">
+
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="index.html" class="flex items-center gap-2">
+                <div class="w-10 h-10 flex flex-shrink-0 items-center justify-center">
+                <img src="img/logo2.png" alt="Logo InmoCode" class="w-full h-full object-contain">
+            </div>
+                <h1 class="text-xl font-extrabold tracking-tighter uppercase italic">
+                    INMO<span class="text-blue-600">CODE</span>
+                </h1>
+            </a>
+            <a href="index.html" class="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-blue-600 transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i> Volver al Inicio
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-6 mt-16">
+        <div class="glass-card p-10 md:p-16 shadow-2xl">
+            <span class="text-blue-600 text-[10px] font-black uppercase tracking-[0.4em] mb-4 block">Nuestra Identidad</span>
+            <h2 class="text-4xl md:text-5xl font-extrabold text-slate-900 leading-tight mb-8 italic uppercase tracking-tighter">
+                Tecnología aplicada al <span class="text-blue-600">Sector Inmobiliario</span>.
+            </h2>
+            
+            <div class="space-y-6 text-slate-600 leading-relaxed font-medium">
+                <p>
+                    En <span class="font-bold text-slate-900 italic">INMOCODE</span>, no solo listamos propiedades; redefinimos la experiencia de encontrar tu próximo hogar o inversión mediante herramientas digitales de vanguardia.
+                </p>
+                <p>
+                    Nacidos en el corazón de Santiago, República Dominicana, nuestra misión es simplificar el mercado inmobiliario uniendo la rapidez del código con la solidez de los bienes raíces.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+                <div class="bg-blue-50 p-6 rounded-[2rem] border border-blue-100">
+                    <i class="fas fa-rocket text-blue-600 text-2xl mb-4"></i>
+                    <h4 class="font-black text-[10px] uppercase mb-2">Misión</h4>
+                    <p class="text-xs text-slate-500">Conectar personas con espacios de vida de forma rápida y transparente.</p>
+                </div>
+                <div class="bg-blue-50 p-6 rounded-[2rem] border border-blue-100">
+                    <i class="fas fa-eye text-blue-600 text-2xl mb-4"></i>
+                    <h4 class="font-black text-[10px] uppercase mb-2">Visión</h4>
+                    <p class="text-xs text-slate-500">Ser la plataforma inmobiliaria más eficiente y estética de la región.</p>
+                </div>
+                <div class="bg-blue-50 p-6 rounded-[2rem] border border-blue-100">
+                    <i class="fas fa-heart text-blue-600 text-2xl mb-4"></i>
+                    <h4 class="font-black text-[10px] uppercase mb-2">Valores</h4>
+                    <p class="text-xs text-slate-500">Innovación, integridad y excelencia en cada detalle visual.</p>
+                </div>
+            </div>
+
+            <div class="mt-12 pt-12 border-t border-slate-100 flex flex-col items-center">
+                <p class="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] mb-4 text-center">Contáctanos directamente</p>
+                <a href="https://wa.me/18297417152" class="bg-[#25D366] text-white px-8 py-4 rounded-full font-black text-[10px] uppercase tracking-widest shadow-xl hover:scale-105 transition-transform active:scale-95">
+                    Hablar con un Agente
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-20 bg-white/10 backdrop-blur-md border-t border-slate-200/20 py-16 px-6 text-center">
+    <div class="mb-8 flex justify-center gap-6 text-slate-400 text-xl">
+        <a href="https://www.instagram.com/TU_USUARIO" target="_blank" rel="noopener noreferrer" class="hover:text-pink-500 transition-all hover:scale-110">
+            <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://www.facebook.com/TU_PAGINA" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 transition-all hover:scale-110">
+            <i class="fab fa-facebook"></i>
+        </a>
+    </div>
+
+    <a href="index.html" class="inline-block hover:opacity-80 transition-all active:scale-95">
+    <h4 class="text-sm font-black uppercase italic mb-2 tracking-tighter">
+        INMO<span class="text-blue-600">CODE</span>
+    </h4>
+</a>
+    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+        © 2026 InmoCode Elite. Santiago, RD.
+    </p>
+</footer>
+
+</body>
+</html>

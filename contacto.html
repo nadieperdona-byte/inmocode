@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacto | InmoCode Elite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; }
+        /* Puedes copiar aquí el estilo del fondo degradado que usamos en el index */
+
+         body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    
+    /* Primero la imagen, luego los degradados */
+    background: 
+        radial-gradient(at 0% 0%, #010510 0%, transparent 30%),
+        radial-gradient(at 100% 0%, #2968cd 0%, transparent 30%),
+        radial-gradient(at 100% 100%, #1e40af 0%, transparent 30%),
+        radial-gradient(at 0% 100%, #cedaf8 0%, transparent 30%),
+        linear-gradient(rgba(7, 10, 19, 0.6), rgba(1, 5, 16, 0.6)), /* Capa de oscuridad */
+        url('img/logo2.png'); /* TU IMAGEN AQUÍ */
+    
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    
+    /* El modo 'multiply' o 'overlay' hace que la imagen se fusione con los colores */
+    background-blend-mode: overlay; 
+
+    filter: blur(10px); /* Reduje el blur para que la imagen se intuya un poco más */
+    opacity: 0.9;
+    z-index: -1;
+    transform: scale(1.1); 
+}
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 3rem;
+        }
+    </style>
+</head>
+<body class="text-slate-900">
+
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="index.html" class="flex items-center gap-2">
+                <div class="w-10 h-10 flex flex-shrink-0 items-center justify-center">
+                <img src="img/logo2.png" alt="Logo InmoCode" class="w-full h-full object-contain">
+            </div>
+                <h1 class="text-xl font-extrabold tracking-tighter uppercase italic">
+                    INMO<span class="text-blue-600">CODE</span>
+                </h1>
+            </a>
+            <a href="index.html" class="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-blue-600 transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i> Volver al Inicio
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-6 py-20 text-center">
+        <h2 class="text-4xl font-extrabold italic uppercase tracking-tighter mb-4">Ponte en <span class="text-blue-600">Contacto</span></h2>
+        <p class="text-white uppercase text-[10px] font-bold tracking-[0.3em] mb-12">
+    Estamos listos para asesorarte
+</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <a href="tel:+18297417152" class="group bg-white p-8 rounded-[2rem] shadow-xl border border-slate-100 transition-all hover:scale-[1.02] hover:border-blue-200">
+        <i class="fas fa-phone text-blue-600 text-2xl mb-4 group-hover:animate-bounce"></i>
+        <h4 class="font-black italic uppercase text-sm text-slate-900">Llámanos</h4>
+        <p class="text-slate-500 text-xs mt-2 font-bold group-hover:text-blue-600 transition-colors">
+            +1 (829) 741-7152
+        </p>
+    </a>
+
+    <a href="mailto:info@inmocode.com" class="group bg-white p-8 rounded-[2rem] shadow-xl border border-slate-100 transition-all hover:scale-[1.02] hover:border-blue-200">
+        <i class="fas fa-envelope text-blue-600 text-2xl mb-4 group-hover:animate-pulse"></i>
+        <h4 class="font-black italic uppercase text-sm text-slate-900">Email</h4>
+        <p class="text-slate-500 text-xs mt-2 font-bold group-hover:text-blue-600 transition-colors">
+            info@inmocode.com
+        </p>
+    </a>
+</div>
+    </main>
+
+    <div class="fixed bottom-6 right-6 z-[9999]">
+    <button id="btn-ia" class="relative group w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center transition-all hover:scale-110 active:scale-95">
+        
+        <div class="absolute inset-0 bg-gradient-to-tr from-blue-600/30 to-blue-400/10 blur-xl rounded-full group-hover:from-blue-600/50 transition-all"></div>
+        
+        <img src="img/logo2.png" alt="IA" class="relative z-10 w-full h-full object-contain filter drop-shadow-[0_5px_15px_rgba(30,58,138,0.4)]">
+        
+    </button>
+</div>
+
+    <div id="ai-chat-modal" class="fixed bottom-24 right-4 sm:right-8 z-[10000] w-[92vw] sm:w-[350px] transform scale-0 opacity-0 transition-all duration-300 origin-bottom-right pointer-events-none">
+        <div class="bg-slate-900/95 backdrop-blur-xl rounded-[2rem] overflow-hidden shadow-2xl border border-slate-700/50 flex flex-col max-h-[70vh] sm:max-h-[500px]">
+            <div class="bg-ai-gradient p-5 text-white flex justify-between items-center">
+    <div class="flex items-center gap-3">
+        <img src="img/logo2.png" class="w-6 h-6 rounded-full object-cover border border-white/20">
+        <h5 class="text-xs font-bold italic uppercase">InmoCode  IA</h5>
+    </div>
+    <button id="btn-cerrar-ia" class="p-2 text-white/60 hover:text-white">
+        <i class="fas fa-times text-lg"></i>
+    </button>
+</div>
+            <div id="chat-content" class="flex-1 overflow-y-auto p-4 space-y-4 flex flex-col min-h-[300px]">
+
+    <div id="escribiendo-ia" class="hidden bg-slate-800/50 text-slate-400 text-[10px] p-3 rounded-2xl self-start flex gap-1">
+        <div class="w-1 h-1 bg-slate-400 rounded-full animate-bounce"></div>
+        <div class="w-1 h-1 bg-slate-400 rounded-full animate-bounce [animation-delay:0.2s]"></div>
+        <div class="w-1 h-1 bg-slate-400 rounded-full animate-bounce [animation-delay:0.4s]"></div>
+    </div>
+</div>
+            <div class="p-4 border-t border-slate-800 bg-slate-900 flex gap-2">
+                <input type="text" id="ai-input" placeholder="Escribe aquí..." 
+                       class="w-full bg-slate-800 border border-slate-700 rounded-2xl py-3 px-4 text-[16px] text-white outline-none">
+                <button id="btn-enviar-ia" class="text-blue-500 p-2"><i class="fas fa-paper-plane text-lg"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-20 bg-white/40 backdrop-blur-md border-t border-slate-200/20 py-16 px-6 text-center">
+    <div class="mb-8 flex justify-center gap-6 text-slate-400 text-xl">
+        <a href="https://www.instagram.com/TU_USUARIO" target="_blank" rel="noopener noreferrer" class="hover:text-pink-500 transition-all hover:scale-110">
+            <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://www.facebook.com/TU_PAGINA" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 transition-all hover:scale-110">
+            <i class="fab fa-facebook"></i>
+        </a>
+    </div>
+
+    <a href="index.html" class="inline-block hover:opacity-80 transition-all active:scale-95">
+    <h4 class="text-sm font-black uppercase italic mb-2 tracking-tighter">
+        INMO<span class="text-blue-600">CODE</span>
+    </h4>
+</a>
+    <p class="text-white text-slate-400 font-bold uppercase tracking-widest">
+        © 2026 InmoCode Elite. Santiago, RD.
+    </p>
+</footer>
+<script src="ia-asistente.js"></script>
+</body>
+</html>

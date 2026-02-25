@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>InmoCode | Real Estate Elite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden; }
+        
+        /* FONDO DEGRADADO DINÁMICO */
+        body::before {
+            content: "";
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(at 0% 0%, #1e3a8a 0%, transparent 50%),
+                        radial-gradient(at 100% 0%, #3b82f6 0%, transparent 50%),
+                        radial-gradient(at 100% 100%, #1e40af 0%, transparent 50%),
+                        radial-gradient(at 0% 100%, #cedaf8 0%, transparent 50%),
+                        #8799ea79;
+            filter: blur(40px); opacity: 0.8; z-index: -1; transform: scale(1.2);
+        }
+
+        .nav-blur { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); }
+        .bg-ai-gradient { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
+        
+        /* PANTALLA DE CARGA */
+        #loader-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(248, 250, 252, 0.95); backdrop-filter: blur(15px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s;
+        }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 5px solid rgba(59, 130, 246, 0.1); border-top: 5px solid #3b82f6;
+            border-radius: 50%; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .hero-bg { animation: slowZoom 20s infinite alternate; }
+        @keyframes slowZoom { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+        @keyframes pulse-blue {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+        .animate-search-btn { animation: pulse-blue 2s infinite; }
+        .property-card { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .property-card:hover { transform: translateY(-8px); }
+    </style>
+</head>
+<body class="text-slate-900">
+
+    <div id="loader-screen">
+        <div class="spinner"></div>
+        <p class="mt-4 text-blue-600 font-black italic uppercase text-[10px] tracking-widest">InmoCode Elite...</p>
+    </div>
+
+    <nav class="nav-blur sticky top-0 z-50 border-b border-slate-100 px-4 sm:px-6 py-3">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="activarPuertaSecreta()">
+                <div id="logo-container" class="w-10 h-10 flex flex-shrink-0 items-center justify-center transition-all duration-500">
+                    <img id="logo-img" src="img/logo2.png" alt="Logo" class="w-full h-full object-contain">
+                </div>
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tighter uppercase italic leading-none">
+                    INMO<span class="text-blue-600">CODE</span>
+                </h1>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-8 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest">
+    
+    <a href="nosotros.html" class="bg-blue-50 text-blue-600 sm:bg-transparent sm:text-slate-500 px-3 py-2 rounded-full hover:text-blue-600 transition-all">
+        Nosotros
+    </a>
+
+    <a href="contacto.html" class="bg-blue-50 text-blue-600 sm:bg-transparent sm:text-slate-500 px-3 py-2 rounded-full hover:text-blue-600 transition-all">
+        Contacto
+    </a>
+
+    <div class="hidden md:flex items-center gap-8">
+    <div class="w-px h-4 bg-slate-200"></div>
+    
+    <a href="https://www.google.com/maps?q=Santiago,RD" target="_blank" 
+       class="group flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-blue-50 transition-all duration-300 cursor-pointer">
+        
+        <i class="fas fa-map-marker-alt text-blue-500 group-hover:scale-110 transition-transform"></i>
+        
+        <span class="text-slate-400 group-hover:text-blue-600 font-bold text-[11px] uppercase tracking-widest transition-colors">
+            Santiago, RD
+        </span>
+
+        <i class="fas fa-chevron-down text-[8px] text-slate-300 group-hover:text-blue-400 ml-1"></i>
+    </a>
+</div>
+</div>
+        </div>
+    </nav>
+
+    <header class="relative px-6 py-20 md:py-32 overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1350&q=80" class="w-full h-full object-cover hero-bg">
+            <div class="absolute inset-0 bg-gradient-to-b from-slate-900/95 via-slate-900/50 to-transparent"></div>
+        </div>
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <span class="text-blue-400 text-[10px] font-black uppercase tracking-[0.4em] mb-4 block">Real Estate Elite</span>
+            <h2 class="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-8 tracking-tighter italic uppercase">
+                Encuentra tu próximo <br>
+                <span class="text-blue-500">activo inmobiliario</span>.
+            </h2>
+        </div>
+    </header>
+
+    <section id="filtros-seccion" class="max-w-5xl mx-auto px-6 -mt-16 relative z-30">
+        <div class="bg-white/80 backdrop-blur-xl p-4 md:p-8 rounded-[2.5rem] sm:rounded-[3rem] shadow-2xl border border-white flex flex-col md:flex-row gap-4 items-center">
+            <div class="flex-1 w-full relative">
+                <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-blue-500"></i>
+                <input type="text" id="buscador" onkeyup="ejecutarFiltros()" placeholder="Buscar sector..." 
+                       class="w-full pl-12 pr-4 py-4 bg-white rounded-3xl text-sm font-bold outline-none border border-slate-100 shadow-inner">
+            </div>
+            <div class="w-full md:w-48">
+                <select id="fTipo" onchange="ejecutarFiltros()" class="w-full py-4 px-4 bg-white rounded-3xl text-[10px] font-black uppercase border border-slate-100 outline-none">
+                    <option value="">Todos</option>
+                    <option value="Apartamento">Apartamentos</option>
+                    <option value="Casa">Casas</option>
+                    <option value="Villa">Villas</option>
+                </select>
+            </div>
+            <button onclick="ejecutarFiltros()" class="w-full md:w-auto bg-blue-600 text-white px-10 py-4 rounded-3xl font-black text-[10px] uppercase tracking-widest animate-search-btn">
+                Filtrar
+            </button>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-6 py-20">
+        <div class="flex items-end justify-between mb-10 border-b border-slate-200/50 pb-6">
+            <div>
+                <p class="text-blue-600 font-bold text-[10px] uppercase tracking-[0.2em] mb-1">Catálogo</p>
+                <h3 class="text-2xl font-extrabold text-slate-800 italic uppercase tracking-tighter">Propiedades</h3>
+            </div>
+            <div id="resultados-count" class="text-[10px] font-black text-slate-400 uppercase bg-slate-100 px-4 py-2 rounded-full">Cargando...</div>
+        </div>
+        <div id="catalogo" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10"></div>
+    </main>
+
+   <div class="fixed bottom-6 right-6 z-[9999]">
+    <button id="btn-ia" class="relative group w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center transition-all hover:scale-110 active:scale-95">
+        
+        <div class="absolute inset-0 bg-gradient-to-tr from-blue-600/30 to-blue-400/10 blur-xl rounded-full group-hover:from-blue-600/50 transition-all"></div>
+        
+        <img src="img/logo2.png" alt="IA" class="relative z-10 w-full h-full object-contain filter drop-shadow-[0_5px_15px_rgba(30,58,138,0.4)]">
+        
+    </button>
+</div>
+
+    <div id="ai-chat-modal" class="fixed bottom-24 right-4 sm:right-8 z-[10000] w-[92vw] sm:w-[350px] transform scale-0 opacity-0 transition-all duration-300 origin-bottom-right pointer-events-none">
+        <div class="bg-slate-900/95 backdrop-blur-xl rounded-[2rem] overflow-hidden shadow-2xl border border-slate-700/50 flex flex-col max-h-[70vh] sm:max-h-[500px]">
+            <div class="bg-ai-gradient p-5 text-white flex justify-between items-center">
+    <div class="flex items-center gap-3">
+        <img src="img/logo2.png" class="w-6 h-6 rounded-full object-cover border border-white/20">
+        <h5 class="text-xs font-bold italic uppercase">InmoCode  IA</h5>
+    </div>
+    <button id="btn-cerrar-ia" class="p-2 text-white/60 hover:text-white">
+        <i class="fas fa-times text-lg"></i>
+    </button>
+</div>
+            <div id="chat-content" class="flex-1 overflow-y-auto p-4 space-y-4 flex flex-col min-h-[300px]">
+    
+    <div class="self-start max-w-[85%] animate-fade-in">
+        <div class="bg-slate-800/80 backdrop-blur-sm border border-slate-700/50 p-4 rounded-2xl rounded-tl-none shadow-xl">
+            <p class="text-[11px] sm:text-xs text-slate-200 leading-relaxed">
+                ¡Hola! Soy tu asistente de **InmoCode**. Puedo ayudarte a filtrar propiedades o darte información técnica. 
+                <br><br>
+                <span class="text-blue-400 font-bold">¿Prefieres hablar con un humano?</span>
+            </p>
+            
+            <a href="https://wa.me/18297417152?text=Hola%20InmoCode,%20me%20gustaría%20hablar%20con%20un%20agente%20sobre%20una%20propiedad" 
+               target="_blank" 
+               class="mt-4 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba56] text-white py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-[0.1em] transition-all hover:scale-[1.02] active:scale-95 shadow-lg shadow-green-900/20">
+                <i class="fab fa-whatsapp text-lg"></i>
+                Contactar Agente
+            </a>
+        </div>
+        <span class="text-[8px] text-slate-500 uppercase font-black ml-1 mt-1 block tracking-widest">InmoCode Bot • Ahora</span>
+    </div>
+
+    <div id="escribiendo-ia" class="hidden bg-slate-800/50 text-slate-400 text-[10px] p-3 rounded-2xl self-start flex gap-1">
+        <div class="w-1 h-1 bg-slate-400 rounded-full animate-bounce"></div>
+        <div class="w-1 h-1 bg-slate-400 rounded-full animate-bounce [animation-delay:0.2s]"></div>
+        <div class="w-1 h-1 bg-slate-400 rounded-full animate-bounce [animation-delay:0.4s]"></div>
+    </div>
+</div>
+            <div class="p-4 border-t border-slate-800 bg-slate-900 flex gap-2">
+                <input type="text" id="ai-input" placeholder="Escribe aquí..." 
+                       class="w-full bg-slate-800 border border-slate-700 rounded-2xl py-3 px-4 text-[16px] text-white outline-none">
+                <button id="btn-enviar-ia" class="text-blue-500 p-2"><i class="fas fa-paper-plane text-lg"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-white/50 backdrop-blur-md border-t border-slate-100 py-16 text-center">
+        <div class="mb-8 flex justify-center gap-6 text-slate-400 text-xl">
+        <a href="https://www.instagram.com/TU_USUARIO" target="_blank" rel="noopener noreferrer" class="hover:text-pink-500 transition-all hover:scale-110">
+            <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://www.facebook.com/TU_PAGINA" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 transition-all hover:scale-110">
+            <i class="fab fa-facebook"></i>
+        </a>
+    </div>
+        <h4 class="text-sm font-black uppercase italic mb-2">INMO<span class="text-blue-600">CODE</span></h4>
+        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">© 2026 InmoCode Elite. Santiago, RD.</p>
+    </footer>
+
+    <script>
+        const SUPABASE_URL = "https://pzwlodbkumoeidhgzzij.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB6d2xvZGJrdW1vZWlkaGd6emlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE1OTcwMTksImV4cCI6MjA4NzE3MzAxOX0.pxWpiQ3-RzxmJx_XaM_SO2wiRhr0h1SQsOnweRZSygI"; 
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        window.supabase = _supabase;
+
+        let propiedadesMaster = [];
+
+        function hideLoader() {
+            const loader = document.getElementById('loader-screen');
+            loader.style.opacity = '0';
+            setTimeout(() => { loader.style.visibility = 'hidden'; }, 600);
+        }
+
+        async function cargarPropiedades() {
+            const { data, error } = await _supabase.from('propiedades').select('*').order('created_at', { ascending: false });
+            if (!error) { propiedadesMaster = data; renderizar(data); }
+            hideLoader();
+        }
+
+        function renderizar(lista) {
+            const catalogo = document.getElementById('catalogo');
+            const resCount = document.getElementById('resultados-count');
+            catalogo.innerHTML = lista.map(p => `
+                <a href="propiedad.html?id=${p.id}" class="property-card group bg-white/90 rounded-[2.8rem] overflow-hidden shadow-lg border border-white">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="${p.fotos?.[0] || 'https://via.placeholder.com/800'}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute top-6 left-6 bg-white/95 px-4 py-2 rounded-full text-[9px] font-black text-blue-600 uppercase italic">${p.tipo}</div>
+                        <div class="absolute bottom-6 right-6 bg-blue-600 text-white px-6 py-2 rounded-2xl font-black text-sm italic">RD$ ${parseFloat(p.precio).toLocaleString()}</div>
+                    </div>
+                    <div class="p-8">
+                        <h4 class="text-xl font-black text-slate-800 uppercase italic truncate">${p.nombre}</h4>
+                        <p class="text-slate-400 text-[10px] font-bold uppercase mt-2"><i class="fas fa-map-marker-alt text-blue-500 mr-1"></i> ${p.ubicacion}</p>
+                         <div class="flex gap-4 border-t pt-6">
+                                <span class="text-xs font-black italic"><i class="fas fa-bed text-blue-500 mr-1"></i> ${p.h || 0}</span>
+                                <span class="text-xs font-black italic"><i class="fas fa-bath text-blue-500 mr-1"></i> ${p.b || 0}</span>
+                                <span class="text-xs font-black italic"><i class="fas fa-car text-blue-500 mr-1"></i> ${p.p || 0}</span>
+                            </div>
+                    </div>
+                </a>
+            `).join('');
+            resCount.innerText = `${lista.length} Propiedades`;
+        }
+
+        window.ejecutarFiltros = () => {
+            const t = document.getElementById('buscador').value.toLowerCase();
+            const tipo = document.getElementById('fTipo').value;
+            renderizar(propiedadesMaster.filter(p => 
+                (p.nombre.toLowerCase().includes(t) || p.ubicacion.toLowerCase().includes(t)) &&
+                (tipo === "" || p.tipo === tipo)
+            ));
+        };
+
+        window.addEventListener('scroll', () => {
+            const logo = document.getElementById('logo-img');
+            const container = document.getElementById('logo-container');
+            if (window.scrollY > 50) {
+                logo.style.opacity = '0';
+                logo.style.transform = 'scale(0)';
+                container.style.width = '0px';
+            } else {
+                logo.style.opacity = '1';
+                logo.style.transform = 'scale(1)';
+                container.style.width = '40px';
+            }
+        });
+
+        function activarPuertaSecreta() {
+            window.clicks = (window.clicks || 0) + 1;
+            if (window.clicks === 3) window.location.href = "admin.html";
+            setTimeout(() => window.clicks = 0, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', cargarPropiedades);
+    </script>
+    <script src="ia-asistente.js"></script>
+</body>
+</html>
